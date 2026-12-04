@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بازار النيل — دراسة حالة | Bazaar El-Nil case study</title>
+<style>
+  :root{--accent:#c8811a;--ink:#191713;--muted:#6f6558;--line:#e8e0d2;--bg:#fbf8f2}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;line-height:1.7}
+  .wrap{max-width:780px;margin:0 auto;padding:22px 18px 60px}
+  .kicker{color:var(--accent);font-weight:700;font-size:13px;letter-spacing:.3px}
+  h1{font-size:27px;line-height:1.35;margin:6px 0 8px}
+  .tag{color:var(--muted);font-size:15px;margin:0 0 14px}
+  .links a{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;padding:9px 14px;border-radius:10px;font-size:13.5px;font-weight:700;margin:0 0 8px 6px}
+  .links a.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  img.shot{width:100%;border-radius:14px;border:1px solid var(--line);margin:16px 0;background:#fff}
+  h2{font-size:18px;margin:26px 0 8px}
+  p{margin:0 0 10px;font-size:14.5px}
+  ul{margin:0 0 10px;padding-inline-start:20px;font-size:14.5px}
+  li{margin-bottom:7px}
+  .nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+  .num{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+  .num b{display:block;font-size:22px;color:var(--accent);line-height:1.2}
+  .num span{font-size:12.5px;color:var(--muted)}
+  .note{background:#fff;border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:10px;padding:12px;font-size:13.5px;color:var(--muted)}
+  .en{direction:ltr;text-align:left;border-top:2px solid var(--line);margin-top:34px;padding-top:22px;font-family:"Segoe UI",system-ui,sans-serif}
+  .en h2{font-size:17px}
+  .en .num b{font-family:"Segoe UI",system-ui,sans-serif}
+  .stack{font-size:12.5px;color:var(--muted);margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">دراسة حالة</div>
+  <h1>بازار النيل</h1>
+  <p class="tag">متجر صغير بأسعار مسجّلة من فواتير شراء حقيقية</p>
+  <div class="links">
+    <a href="https://moamen-altanahy.github.io/bazaar-el-nil/">التطبيق</a>
+    <a class="ghost" href="https://github.com/moamen-altanahy/bazaar-el-nil">الكود على GitHub</a>
+  </div>
+
+  <img class="shot" src="docs/shop.png" alt="بازار النيل">
+
+  <h2>المشكلة</h2>
+  <p>المتاجر الصغيرة بتحسب السلة في المتصفح، وأي حد يقدر يعدّل السعر قبل ما يبعت الطلب، والمخزون مش بيتخصم.</p>
+
+  <h2>إيه اللي اتعمل فعلاً</h2>
+  <ul><li>31 منتج حقيقي: الاسم والماركة والصورة والباركود من Open Food Facts، والسعر من Open Prices — أسعار مسجلة من فواتير شراء فعلية، وكل منتج بيوريك مكان وتاريخ آخر رصد.</li><li>السلة بتبعت أكواد وكميات بس، والسيرفر بيحسب كل سطر من جدول المنتجات، ويخصم المخزون في نفس المعاملة مع قفل الصف.</li><li>خصم بكود (نسبة أو مبلغ) بحد أدنى وصلاحية، مناطق توصيل بأسعارها وتوصيل مجاني فوق حد، وضريبة القيمة المضافة 14% محسوبة جوه السعر.</li><li>رقم طلب وتتبّع بالرقم والموبايل — رقم تاني مش بيشوف الطلب. 11 اختبار وحدة + تحقق على الـ API المنشور.</li></ul>
+
+  <h2>أرقام من التشغيل</h2>
+  <div class="nums"><div class="num"><b>31</b><span>منتج</span></div><div class="num"><b>11</b><span>اختبار</span></div><div class="num"><b>347.06</b><span>جنيه قيمة طلب</span></div><div class="num"><b>42.62</b><span>جنيه ضريبة</span></div></div>
+
+  <h2>البيانات والمصدر</h2>
+  <p>Open Prices (prices.openfoodfacts.org) للأسعار و Open Food Facts للمنتجات. مصر فيها 4 متاجر و6 أسعار فقط في Open Prices، فالمتجر بيبيع بضاعة مستوردة وأسعاره محوّلة للجنيه بسعر مرجعي بتاريخ 2026-12-04 (1 يورو = 58.33 جنيه).</p>
+
+  <h2>الاختبارات</h2>
+  <p>11 اختبار وحدة + تحقق على الـ API: حساب السلة على السيرفر، كود تحت الحد الأدنى مرفوض بسبب واضح، كود غلط مرفوض، كمية أكبر من المخزون مرفوضة، موبايل غلط مرفوض، طلب حقيقي، مخزون ناقص بالمقدار الصح، وتتبع برقم غلط 404.</p>
+
+  <div class="note">الأرقام اللي فوق من تشغيل حقيقي على الموقع المنشور، والأوردرات/الحجوزات/الخطط اللي في الصور تجربة عملتها بنفسي مش عملاء.</div>
+  <p class="stack">GitHub Pages · Vercel serverless · PostgreSQL (Neon)</p>
+
+  <div class="en">
+    <div class="kicker">Case study</div>
+    <h1>Bazaar El-Nil</h1>
+    <p class="tag">A small store whose prices come from real shopping receipts</p>
+    <div class="links">
+      <a href="https://moamen-altanahy.github.io/bazaar-el-nil/">Live app</a>
+      <a class="ghost" href="https://github.com/moamen-altanahy/bazaar-el-nil">Code on GitHub</a>
+    </div>
+
+    <h2>The problem</h2>
+    <p>Small shops price the cart in the browser, so anyone can edit a price before submitting, and stock never comes down.</p>
+
+    <h2>What was actually built</h2>
+    <ul><li>31 real products: name, brand, photo and barcode from Open Food Facts, price from Open Prices — prices recorded from real shopping receipts, each product showing where and when it was last seen.</li><li>The cart sends only codes and quantities; the server prices every line from the products table and decrements stock in the same transaction with row locks.</li><li>Percent or fixed discount codes with a minimum basket and expiry, delivery zones with fees and a free-delivery threshold, and 14% VAT reported inside the price.</li><li>An order number and tracking by number plus mobile — another number sees nothing. Eleven unit tests plus live API checks.</li></ul>
+
+    <h2>Numbers from running it</h2>
+    <div class="nums"><div class="num"><b>31</b><span>products</span></div><div class="num"><b>11</b><span>tests</span></div><div class="num"><b>347.06</b><span>EGP order</span></div><div class="num"><b>42.62</b><span>EGP VAT</span></div></div>
+
+    <h2>Data and sources</h2>
+    <p>Open Prices (prices.openfoodfacts.org) for prices and Open Food Facts for products. Egypt has only four shops and six prices in Open Prices, so the store sells imported goods and converts to EGP at a reference rate dated 2026-12-04 (1 EUR = 58.33 EGP).</p>
+
+    <h2>Tests</h2>
+    <p>Eleven unit tests plus live checks: server-side cart maths, a code under its minimum refused with its reason, unknown code refused, over-stock refused, bad mobile refused, a real order, stock down by exactly the quantity, and tracking with the wrong number returning 404.</p>
+
+    <div class="note">The numbers above come from running the deployed app. The orders, bookings and plans shown in the screenshots are test runs I made myself, not customers.</div>
+    <p class="stack">GitHub Pages · Vercel serverless · PostgreSQL (Neon)</p>
+  </div>
+</div>
+</body>
+</html>
