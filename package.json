@@ -1,0 +1,17 @@
+{
+  "name": "bazaar-el-nil",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bazaar El-Nil: a small imported-goods store with a real catalog and real receipt prices",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/",
+    "init-db": "node scripts/init-db.js",
+    "seed": "node scripts/seed.js",
+    "verify": "node scripts/verify-live.js"
+  },
+  "dependencies": {
+    "pg": "^8.11.5"
+  }
+}
