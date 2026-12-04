@@ -171,3 +171,6 @@ input,select,textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px
 .totals div span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;text-align:right}
 .totals div b{flex:0 0 auto;white-space:nowrap}
 .totals .grand span{font-weight:700}
+.totals div{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:baseline;justify-content:initial}
+.totals div span{min-width:0;overflow-wrap:anywhere;text-align:right;flex:none}
+.totals div b{white-space:nowrap;flex:none}
