@@ -53,7 +53,7 @@ function productCard(p) {
     <div class="pbody">
       <div class="pbrand">${p.brand || p.category}</div>
       <h3>${p.name}</h3>
-      <div class="pqty">${p.quantity || ''}${p.nutriscore ? ' · Nutri-Score ' + p.nutriscore.toUpperCase() : ''}</div>
+      <div class="pqty"><span dir="ltr">${p.quantity || ''}${p.nutriscore ? ' · Nutri-Score ' + p.nutriscore.toUpperCase() : ''}</span></div>
       <div class="prow">
         <b>${egp(p.price)}</b>
         ${qty ? `<span class="qtag">في السلة: ${qty}</span>` : (p.stock > 0 ? `<span class="qtag ok">متاح ${p.stock}</span>` : `<span class="qtag out">خلص</span>`)}
@@ -259,7 +259,14 @@ async function boot() {
   }
   document.querySelectorAll('#tabbar button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
   render();
-  const t = new URLSearchParams(location.search).get('tab');
+  const params = new URLSearchParams(location.search);
+  const t = params.get('tab');
   if (t && ['shop', 'cart', 'order'].includes(t)) setTab(t);
+  const num = params.get('number');
+  if (num) {
+    setTab('order');
+    document.getElementById('tnum').value = num;
+    if (params.get('phone')) { document.getElementById('tphone').value = params.get('phone'); doTrack(); }
+  }
 }
 boot();
