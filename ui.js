@@ -100,10 +100,10 @@ function renderCart() {
     <div class="coderow"><input id="code" value="${state.code}" placeholder="BAZAAR10"><button class="mini" id="apply">طبّق</button></div>
     ${state.quoteError ? `<div class="err">${state.quoteError}</div>` : ''}
     ${q ? `<div class="totals">
-      <div><span>الإجمالي قبل الخصم</span><b>${egp(q.totals.subtotal)}</b></div>
-      ${q.totals.discount ? `<div class="disc"><span>خصم ${q.totals.discount_code}</span><b>− ${egp(q.totals.discount)}</b></div>` : ''}
-      <div><span>التوصيل (${q.zone ? q.zone.name : 'استلام'})</span><b>${q.totals.delivery ? egp(q.totals.delivery) : 'مجاناً'}</b></div>
-      <div class="grand"><span>الإجمالي</span><b>${egp(q.totals.total)}</b></div>
+      <p class="orow"><span class="olabel">الإجمالي قبل الخصم</span><span class="oamt">${egp(q.totals.subtotal)}</span></p>
+      ${q.totals.discount ? `<p class="orow disc"><span class="olabel">خصم ${q.totals.discount_code}</span><span class="oamt">− ${egp(q.totals.discount)}</span></p>` : ''}
+      <p class="orow"><span class="olabel">التوصيل (${q.zone ? q.zone.name : 'استلام'})</span><span class="oamt">${q.totals.delivery ? egp(q.totals.delivery) : 'مجاناً'}</span></p>
+      <p class="orow grand"><span class="olabel">الإجمالي</span><span class="oamt">${egp(q.totals.total)}</span></p>
       <small>منها ضريبة قيمة مضافة ${egp(q.totals.vat_included)} (14% داخل السعر)</small>
     </div>` : ''}
   </div>
@@ -124,10 +124,10 @@ function renderOrder() {
       <div class="oknum">${o.number}</div>
       <p>وصلنا طلبك يا ${o.name}. هنكلمك على ${o.phone} لتأكيد التوصيل.</p>
       <div class="totals">
-        ${o.items.map(i => `<div><span>${i.name} × ${i.qty}</span><b>${egp(i.price * i.qty)}</b></div>`).join('')}
-        ${o.discount ? `<div class="disc"><span>خصم ${o.discount_code}</span><b>− ${egp(o.discount)}</b></div>` : ''}
-        <div><span>التوصيل</span><b>${o.delivery ? egp(o.delivery) : 'مجاناً'}</b></div>
-        <div class="grand"><span>الإجمالي</span><b>${egp(o.total)}</b></div>
+        ${o.items.map(i => `<p class="orow"><span class="olabel">${i.name} × ${i.qty}</span><span class="oamt">${egp(i.price * i.qty)}</span></p>`).join('')}
+        ${o.discount ? `<p class="orow disc"><span class="olabel">خصم ${o.discount_code}</span><span class="oamt">− ${egp(o.discount)}</span></p>` : ''}
+        <p class="orow"><span class="olabel">التوصيل</span><span class="oamt">${o.delivery ? egp(o.delivery) : 'مجاناً'}</span></p>
+        <p class="orow grand"><span class="olabel">الإجمالي</span><span class="oamt">${egp(o.total)}</span></p>
       </div>
       <p class="muted">${o.zone} · ${o.address}</p>
       <button class="mini" id="again">اطلب حاجة تانية</button>
@@ -144,9 +144,9 @@ function renderOrder() {
   ${t ? `<div class="card">
     <div class="section-title"><h2>${t.number}</h2><span class="status ${t.status}">${t.status === 'new' ? 'تم الاستلام' : t.status}</span></div>
     <div class="totals">
-      ${t.items.map(i => `<div><span>${i.name} × ${i.qty}</span><b>${egp(i.price * i.qty)}</b></div>`).join('')}
-      <div><span>التوصيل</span><b>${t.delivery ? egp(t.delivery) : 'مجاناً'}</b></div>
-      <div class="grand"><span>الإجمالي</span><b>${egp(t.total)}</b></div>
+      ${t.items.map(i => `<p class="orow"><span class="olabel">${i.name} × ${i.qty}</span><span class="oamt">${egp(i.price * i.qty)}</span></p>`).join('')}
+      <p class="orow"><span class="olabel">التوصيل</span><span class="oamt">${t.delivery ? egp(t.delivery) : 'مجاناً'}</span></p>
+      <p class="orow grand"><span class="olabel">الإجمالي</span><span class="oamt">${egp(t.total)}</span></p>
     </div>
     <p class="muted">${t.zone} · ${t.address}</p>
   </div>` : ''}`;
