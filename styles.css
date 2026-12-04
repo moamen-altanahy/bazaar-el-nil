@@ -167,3 +167,7 @@ input,select,textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px
 .cmprow{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:12.5px}
 .cmprow span{color:var(--muted)}
 @media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+.totals div{gap:12px;align-items:flex-start}
+.totals div span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;text-align:right}
+.totals div b{flex:0 0 auto;white-space:nowrap}
+.totals .grand span{font-weight:700}

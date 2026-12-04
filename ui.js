@@ -15,6 +15,8 @@ const state = {
   quoteError: '',
   order: null,
   tracking: null,
+  trackNumber: '',
+  trackPhone: '',
   trackingError: '',
   busy: false
 };
@@ -134,8 +136,8 @@ function renderOrder() {
   const t = state.tracking;
   return `<div class="section-title"><h2>طلبك</h2></div>
   <div class="card">
-    <label>رقم الطلب</label><input id="tnum" placeholder="BZ-261204-0001" value="${localStorage.getItem(LAST_KEY) || ''}">
-    <label style="margin-top:8px">الموبايل</label><input id="tphone" inputmode="tel">
+    <label>رقم الطلب</label><input id="tnum" placeholder="BZ-261204-0001" value="${state.trackNumber || localStorage.getItem(LAST_KEY) || ''}">
+    <label style="margin-top:8px">الموبايل</label><input id="tphone" inputmode="tel" value="${state.trackPhone}">
     <button class="primary" id="track">اعرف حالة الطلب</button>
     ${state.trackingError ? `<div class="err">${state.trackingError}</div>` : ''}
   </div>
@@ -242,6 +244,7 @@ async function placeOrder() {
 async function doTrack() {
   const number = document.getElementById('tnum').value.trim();
   const phone = document.getElementById('tphone').value.trim();
+  state.trackNumber = number; state.trackPhone = phone;
   try {
     const r = await api('orders?number=' + encodeURIComponent(number) + '&phone=' + encodeURIComponent(phone));
     state.tracking = r.order; state.trackingError = '';
