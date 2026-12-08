@@ -127,6 +127,10 @@ input,select,textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .prod{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
 .prod img{width:100%;height:130px;object-fit:contain;background:#fff;padding:6px}
+.noimg{display:none!important}
+.prod .ph{display:none;height:130px;border-radius:10px;background:linear-gradient(135deg,#f8f2e7,#efe4d2);align-items:center;justify-content:center}
+.prod .ph span{font:700 34px/1 "Segoe UI",Tahoma,sans-serif;color:#b9a483}
+.prod img.noimg + .ph{display:flex}
 .pbody{padding:9px;display:flex;flex-direction:column;gap:4px;flex:1}
 .pbrand{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
 .prod h3{font-size:12.5px;line-height:1.35;min-height:34px}

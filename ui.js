@@ -48,10 +48,15 @@ function setTab(tab) {
   window.scrollTo({ top: 0 });
 }
 
-function productCard(p) {
+function productCard(p, index) {
   const qty = state.cart[p.code] || 0;
+  // The first row sits above the fold, so it loads straight away; the rest waits until it
+  // is scrolled to. A picture that fails to load leaves a neutral tile instead of a white
+  // rectangle where the product should be.
+  const eager = index < 6 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
   return `<article class="prod">
-    <img src="${p.image_url}" alt="${p.name}" loading="lazy">
+    <img src="${p.image_url}" alt="${p.name}" width="300" height="130" decoding="async" ${eager} onerror="this.classList.add('noimg')">
+    <div class="ph" aria-hidden="true"><span>${(p.brand || p.category || p.name || '').slice(0, 1)}</span></div>
     <div class="pbody">
       <div class="pbrand">${p.brand || p.category}</div>
       <h3>${p.name}</h3>
@@ -88,7 +93,7 @@ function renderCart() {
     const p = product(i.code);
     if (!p) return '';
     return `<div class="card cartline">
-      <img src="${p.image_url}" alt="">
+      <img src="${p.image_url}" alt="" decoding="async" onerror="this.classList.add('noimg')">
       <div class="cl-body"><b>${p.name}</b><small>${p.brand || ''} ${p.quantity || ''}</small><div class="cl-price">${egp(p.price)} × ${i.qty} = <b>${egp(p.price * i.qty)}</b></div></div>
       <div class="stepper"><button data-inc="${i.code}">+</button><span>${i.qty}</span><button data-dec="${i.code}">−</button></div>
     </div>`;
@@ -198,7 +203,7 @@ function showInfo(code) {
   const dlg = document.createElement('div');
   dlg.className = 'sheet';
   dlg.innerHTML = `<div class="sheet-inner">
-    <img src="${p.image_url}" alt="">
+    <img src="${p.image_url}" alt="" decoding="async" onerror="this.classList.add('noimg')">
     <h3>${p.name}</h3>
     <p class="muted">${p.brand || ''} ${p.quantity ? '· ' + p.quantity : ''} ${p.nutriscore ? '· Nutri-Score ' + p.nutriscore.toUpperCase() : ''}</p>
     <div class="cmprow"><span>سعرنا</span><b>${egp(p.price)}</b></div>
