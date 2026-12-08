@@ -184,3 +184,6 @@ input,select,textarea{width:100%;padding:11px 12px;border-radius:12px;border:1px
 .orow.grand .oamt{font-size:17px}
 .orow.disc .oamt{color:var(--ok)}
 .totals{display:block}
+
+/* Room at the end of the page so the fixed bar and the changelog pill never sit on the last line. */
+body{padding-bottom:120px}
