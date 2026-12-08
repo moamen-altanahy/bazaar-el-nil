@@ -2,27 +2,52 @@
 // always recomputed here, never taken from the browser.
 const P = require('../lib/pricing');
 const { getPool } = require('../lib/db');
+const H = require('../lib/hardening');
 
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type'
-};
-
-function send(res, status, body) {
+function send(res, status, body, extra) {
   res.statusCode = status;
-  for (const [k, v] of Object.entries(CORS)) res.setHeader(k, v);
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  if (extra) for (const [k, v] of Object.entries(extra)) res.setHeader(k, v);
   res.end(JSON.stringify(body));
 }
 
-function readBody(req) {
-  return new Promise((resolve, reject) => {
-    let raw = '';
-    req.on('data', c => { raw += c; if (raw.length > 200000) reject(new Error('too large')); });
-    req.on('end', () => { try { resolve(raw ? JSON.parse(raw) : {}); } catch (e) { reject(new Error('bad json')); } });
-    req.on('error', reject);
-  });
+// The catalogue and its delivery zones change with a reseed, not with a visit, so a
+// returning shopper revalidates them instead of downloading the whole thing again.
+const CACHEABLE = 'public, max-age=60, stale-while-revalidate=300';
+function cachedJson(req, res, payload) {
+  const body = JSON.stringify(payload);
+  const tag = H.etag(body);
+  const inm = String((req.headers && (req.headers['if-none-match'] || req.headers['If-None-Match'])) || '');
+  if (inm && inm.split(',').map((x) => x.trim()).includes(tag)) {
+    res.statusCode = 304;
+    res.setHeader('ETag', tag);
+    res.setHeader('Cache-Control', CACHEABLE);
+    res.end();
+    return;
+  }
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('ETag', tag);
+  res.setHeader('Cache-Control', CACHEABLE);
+  res.end(body);
+}
+
+async function readBody(req) {
+  if (req.body && typeof req.body === 'object') return req.body;
+  const type = String((req.headers && (req.headers['content-type'] || req.headers['Content-Type'])) || '');
+  if (!/^application\/json\b/i.test(type)) {
+    const err = new Error('لازم الطلب يتبعت JSON');
+    err.status = 415;
+    throw err;
+  }
+  const raw = await H.readBodyLimited(req, H.MAX_BODY_BYTES);
+  if (!raw) return {};
+  try { return JSON.parse(raw); } catch (e) {
+    const err = new Error('JSON غير صحيح');
+    err.status = 400;
+    throw err;
+  }
 }
 
 async function loadProducts(db) {
@@ -130,21 +155,39 @@ async function track(db, number, phone) {
   };
 }
 
+const writeLimiter = new H.WindowLimiter(12, 60 * 1000);
+
 module.exports = async function handler(req, res) {
+  const rid = H.requestId(req);
+  H.applyHeaders(res, req, rid);
   if (req.method === 'OPTIONS') return send(res, 204, {});
   const url = new URL(req.url, 'http://localhost');
   const path = url.pathname.replace(/^\/api/, '').replace(/\/+$/, '') || '/';
   let db;
   try {
+    // Health answers even when the database settings are missing, so an uptime check
+    // reports on the function rather than on its pool.
+    if (path === '/health') return send(res, 200, { ok: true, app: 'bazaar', request_id: rid });
     db = getPool();
-    if (path === '/health') return send(res, 200, { ok: true, app: 'bazaar' });
+    if (req.method === 'POST') {
+      const gate = writeLimiter.check(H.clientKey(req));
+      if (!gate.ok) {
+        res.setHeader('Retry-After', String(gate.retryAfter));
+        return send(res, 429, { error: 'عدد المحاولات كبير، استنى ' + gate.retryAfter + ' ثانية وجرب تاني' });
+      }
+    }
 
     if (path === '/catalog' && req.method === 'GET') {
-      const products = await loadProducts(db);
-      const zones = await loadZones(db);
-      const rates = (await db.query("SELECT value FROM settings WHERE key = 'rates'")).rows[0];
-      const codes = (await db.query('SELECT code, kind, value, min_basket, expires_at FROM codes WHERE active ORDER BY code')).rows;
-      return send(res, 200, {
+      // The four reads behind the catalogue go out together instead of one after another.
+      const [products, zones, ratesRes, codesRes] = await Promise.all([
+        loadProducts(db),
+        loadZones(db),
+        db.query("SELECT value FROM settings WHERE key = 'rates'"),
+        db.query('SELECT code, kind, value, min_basket, expires_at FROM codes WHERE active ORDER BY code'),
+      ]);
+      const rates = ratesRes.rows[0];
+      const codes = codesRes.rows;
+      return cachedJson(req, res, {
         products: products.map(p => ({
           code: p.code, name: p.name, name_ar: p.name_ar, brand: p.brand, quantity: p.quantity,
           image_url: p.image_url, category: p.category, nutriscore: p.nutriscore,
@@ -188,6 +231,11 @@ module.exports = async function handler(req, res) {
 
     return send(res, 404, { error: 'not found' });
   } catch (e) {
-    return send(res, 500, { error: e.message || 'server error' });
+    const status = e.status || 500;
+    if (status === 500) {
+      console.error('[' + rid + '] ' + req.method + ' ' + (req.url || '') + ' ' + ((e && e.stack) || e));
+      return send(res, 500, { error: 'حصل خطأ في السيرفر، جرب تاني (رقم الطلب: ' + rid + ')' });
+    }
+    return send(res, status, { error: e.message });
   }
 };
