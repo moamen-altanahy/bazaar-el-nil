@@ -29,7 +29,9 @@ function streamReq(chunks, over) {
 test('every response carries the security headers and a request id', async () => {
   const res = fakeRes();
   await handler(fakeReq(), res);
-  assert.equal(res.statusCode, 200);
+  // This file runs without a database on purpose: the health answer is then a degraded 503,
+  // which is the honest answer, and the headers still have to be on it.
+  assert.equal(res.statusCode, 503);
   assert.equal(res.headers['x-content-type-options'], 'nosniff');
   assert.equal(res.headers['x-frame-options'], 'DENY');
   assert.equal(res.headers['referrer-policy'], 'no-referrer');
@@ -37,6 +39,15 @@ test('every response carries the security headers and a request id', async () =>
   assert.match(res.headers['content-security-policy'], /frame-ancestors 'none'/);
   assert.match(res.headers['x-request-id'], /^[0-9a-f]{32}$/);
   assert.equal(res.body.request_id, res.headers['x-request-id']);
+});
+
+test('health reports a database it cannot reach instead of claiming to be well', async () => {
+  const res = fakeRes();
+  await handler(fakeReq(), res);
+  const body = JSON.parse(res.body ? JSON.stringify(res.body) : '{}');
+  assert.equal(res.statusCode, 503);
+  assert.equal(body.status, 'degraded');
+  assert.equal(body.checks.db.ok, false);
 });
 
 test('an incoming request id is echoed back and a malformed one is replaced', async () => {

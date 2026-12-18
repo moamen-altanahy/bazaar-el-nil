@@ -70,3 +70,15 @@ Static front end (RTL Arabic, no framework) on GitHub Pages · Node serverless f
 ## Note
 
 Prices are the ones on real receipts on the dates shown, converted at the stored rate; they are not a live price feed. Stock and delivery fees are this shop's own.
+
+## Production status
+
+This deployment reports its own numbers. `GET /status` is a page inside the app that shows the test
+count, coverage, the last CI run, a live health probe and the measured p95 response time; the same
+numbers are available as JSON at `GET /status.json`. They are written by the CI pipeline from the
+test, coverage and load runs and committed back, never typed by hand.
+
+- `GET /health` — dependency check, 200 when everything answers, 503 when one does not; no login.
+- `GET /status` — the status page; `GET /status.json` — the raw numbers.
+- `POST /api/errors` — browser error reports; `GET /api/errors/summary` — the count and the last few.
+- `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/RUNBOOK.md`, `docs/CASE-STUDY.md`.

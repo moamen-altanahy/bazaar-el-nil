@@ -3,6 +3,7 @@
 const P = require('../lib/pricing');
 const { getPool } = require('../lib/db');
 const H = require('../lib/hardening');
+const kit = require('../ops/kit_node.cjs');
 
 function send(res, status, body, extra) {
   res.statusCode = status;
@@ -163,11 +164,19 @@ module.exports = async function handler(req, res) {
   if (req.method === 'OPTIONS') return send(res, 204, {});
   const url = new URL(req.url, 'http://localhost');
   const path = url.pathname.replace(/^\/api/, '').replace(/\/+$/, '') || '/';
+
+  // Operations surface (ops/kit_node.cjs): /health, /status, /status.json and the error sink.
+  // The storefront is static, so vercel.json rewrites the three GET routes to this function.
+  const handled = await kit.handleRaw(
+    { url: url.pathname.replace(/\/+$/, '') || '/', method: req.method, headers: req.headers,
+      on: typeof req.on === 'function' ? req.on.bind(req) : undefined },
+    res,
+    { appName: 'Bazaar El-Nil', dbCheck: () => getPool().query('SELECT 1'), requestId: rid }
+  );
+  if (handled) return;
+
   let db;
   try {
-    // Health answers even when the database settings are missing, so an uptime check
-    // reports on the function rather than on its pool.
-    if (path === '/health') return send(res, 200, { ok: true, app: 'bazaar', request_id: rid });
     db = getPool();
     if (req.method === 'POST') {
       const gate = writeLimiter.check(H.clientKey(req));
