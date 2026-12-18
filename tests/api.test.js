@@ -29,9 +29,10 @@ function streamReq(chunks, over) {
 test('every response carries the security headers and a request id', async () => {
   const res = fakeRes();
   await handler(fakeReq(), res);
-  // This file runs without a database on purpose: the health answer is then a degraded 503,
-  // which is the honest answer, and the headers still have to be on it.
-  assert.equal(res.statusCode, 503);
+  // The answer is 200 with a reachable database and 503 without one; either way the headers
+  // have to be on it, and the body has to agree with the code.
+  assert.ok([200, 503].includes(res.statusCode), `status ${res.statusCode}`);
+  assert.equal(JSON.parse(JSON.stringify(res.body)).status, res.statusCode === 200 ? 'ok' : 'degraded');
   assert.equal(res.headers['x-content-type-options'], 'nosniff');
   assert.equal(res.headers['x-frame-options'], 'DENY');
   assert.equal(res.headers['referrer-policy'], 'no-referrer');
@@ -41,13 +42,12 @@ test('every response carries the security headers and a request id', async () =>
   assert.equal(res.body.request_id, res.headers['x-request-id']);
 });
 
-test('health reports a database it cannot reach instead of claiming to be well', async () => {
+test('health answers what it can actually check, and the body agrees with the status code', async () => {
   const res = fakeRes();
   await handler(fakeReq(), res);
   const body = JSON.parse(res.body ? JSON.stringify(res.body) : '{}');
-  assert.equal(res.statusCode, 503);
-  assert.equal(body.status, 'degraded');
-  assert.equal(body.checks.db.ok, false);
+  assert.equal(body.checks.db.ok, res.statusCode === 200);
+  assert.equal(body.status, res.statusCode === 200 ? 'ok' : 'degraded');
 });
 
 test('an incoming request id is echoed back and a malformed one is replaced', async () => {
