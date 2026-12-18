@@ -8,15 +8,15 @@
   "rewrites": [
     {
       "source": "/health",
-      "destination": "/api/index"
+      "destination": "/api/index?ops=health"
     },
     {
       "source": "/status",
-      "destination": "/api/index"
+      "destination": "/api/index?ops=status"
     },
     {
       "source": "/status.json",
-      "destination": "/api/index"
+      "destination": "/api/index?ops=statusjson"
     }
   ]
 }

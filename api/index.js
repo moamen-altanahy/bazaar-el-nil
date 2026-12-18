@@ -167,8 +167,12 @@ module.exports = async function handler(req, res) {
 
   // Operations surface (ops/kit_node.cjs): /health, /status, /status.json and the error sink.
   // The storefront is static, so vercel.json rewrites the three GET routes to this function.
+  // A rewrite lands here as /api/index, so the rewritten path travels in ?ops= and is mapped back.
+  const ops = url.searchParams.get('ops');
+  const opsPath = ops === 'status' ? '/status' : ops === 'statusjson' ? '/status.json'
+    : ops === 'health' ? '/health' : url.pathname.replace(/\/+$/, '') || '/';
   const handled = await kit.handleRaw(
-    { url: url.pathname.replace(/\/+$/, '') || '/', method: req.method, headers: req.headers,
+    { url: opsPath, method: req.method, headers: req.headers,
       on: typeof req.on === 'function' ? req.on.bind(req) : undefined },
     res,
     { appName: 'Bazaar El-Nil', dbCheck: () => getPool().query('SELECT 1'), requestId: rid }
