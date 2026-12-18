@@ -1,4 +1,34 @@
 {
-  "generated": false,
-  "note": "written by CI"
+  "generated": true,
+  "generatedAt": "2026-12-18T11:01:14.627Z",
+  "commit": "ae79fb7a08bd0229687437eb89e46f125c24658d",
+  "branch": "main",
+  "runId": "50281379398",
+  "runUrl": "https://github.com/moamen-altanahy/bazaar-el-nil/actions/runs/50281379398",
+  "tests": {
+    "unit": 28,
+    "integration": 0,
+    "e2e": 9,
+    "total": 37,
+    "passed": 37,
+    "failed": 0
+  },
+  "coverage": {
+    "statements": 81.52,
+    "branches": 75.43,
+    "functions": 100,
+    "lines": 81.52
+  },
+  "load": {
+    "p95Ms": 34.7,
+    "requests": 200,
+    "errors": 0
+  },
+  "whatsNew": [
+    "A production status page at /status, generated from the CI run.",
+    "A /health endpoint that checks the Postgres connection, no login needed.",
+    "JSON access logs with a request id on every answer.",
+    "An internal error sink at /api/errors with a summary.",
+    "CI on GitHub Actions: tests, end-to-end checks, a load test with a p95 budget, status numbers committed back."
+  ]
 }
