@@ -2,12 +2,7 @@
   "functions": {
     "api/*.js": {
       "maxDuration": 15,
-      "includeFiles": [
-        "status.json",
-        "ops/**",
-        "lib/**",
-        "data/**"
-      ]
+      "includeFiles": "{status.json,ops/**}"
     }
   },
   "rewrites": [
