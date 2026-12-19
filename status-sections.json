@@ -5,7 +5,8 @@
     "runbook": "https://github.com/moamen-altanahy/bazaar-el-nil/blob/main/docs/RUNBOOK.md",
     "caseStudy": "https://github.com/moamen-altanahy/bazaar-el-nil/blob/main/docs/CASE-STUDY.md",
     "ci": "https://github.com/moamen-altanahy/bazaar-el-nil/blob/main/.github/workflows/ci.yml",
-    "loadTest": "https://github.com/moamen-altanahy/bazaar-el-nil/blob/main/scripts/load-test.mjs"
+    "loadTest": "https://github.com/moamen-altanahy/bazaar-el-nil/blob/main/scripts/load-test.mjs",
+    "api": "https://github.com/moamen-altanahy/bazaar-el-nil/blob/main/docs/ARCHITECTURE.md#routes"
   },
   "security": {
     "audit": null,
@@ -33,5 +34,28 @@
       "body": {}
     }
   },
-  "p95BudgetMs": 2000
+  "p95BudgetMs": 2000,
+  "data": {
+    "engine": "PostgreSQL",
+    "detail": "The catalogue, delivery zones, discount codes and orders are PostgreSQL rows; the storefront asks the API for them on every load.",
+    "api": "/api/catalog",
+    "evidence": [
+      {
+        "label": "architecture",
+        "href": "https://github.com/moamen-altanahy/bazaar-el-nil/blob/main/docs/ARCHITECTURE.md"
+      },
+      {
+        "label": "API docs",
+        "href": "https://github.com/moamen-altanahy/bazaar-el-nil/blob/main/docs/ARCHITECTURE.md#routes"
+      }
+    ]
+  },
+  "performance": {
+    "indexes": "3 indexes on the catalogue and order lookups",
+    "cache": "cached JSON on the catalogue read, with cache headers"
+  },
+  "media": {
+    "caseStudy": "https://github.com/moamen-altanahy/bazaar-el-nil/blob/main/docs/CASE-STUDY.md",
+    "video": "https://github.com/moamen-altanahy/bazaar-el-nil/raw/main/docs/walkthrough.mp4"
+  }
 }
