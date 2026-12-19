@@ -22,7 +22,9 @@
     "script": "https://github.com/moamen-altanahy/bazaar-el-nil/blob/main/scripts/seed.js",
     "label": "products, zones, codes"
   },
-  "staging": {},
+  "staging": {
+    "url": "https://bazaar-el-nil-staging.vercel.app"
+  },
   "monitoring": {},
   "demo": {
     "validation": {
