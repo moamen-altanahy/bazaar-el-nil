@@ -17,6 +17,14 @@
     {
       "source": "/status.json",
       "destination": "/api/index?ops=statusjson"
+    },
+    {
+      "source": "/demo/limited",
+      "destination": "/api/index?ops=demo-limited"
+    },
+    {
+      "source": "/demo/forbidden",
+      "destination": "/api/index?ops=demo-forbidden"
     }
   ]
 }

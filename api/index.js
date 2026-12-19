@@ -170,7 +170,9 @@ module.exports = async function handler(req, res) {
   // A rewrite lands here as /api/index, so the rewritten path travels in ?ops= and is mapped back.
   const ops = url.searchParams.get('ops');
   const opsPath = ops === 'status' ? '/status' : ops === 'statusjson' ? '/status.json'
-    : ops === 'health' ? '/health' : url.pathname.replace(/\/+$/, '') || '/';
+    : ops === 'health' ? '/health' : ops === 'demo-limited' ? '/demo/limited'
+    : ops === 'demo-forbidden' ? '/demo/forbidden'
+    : url.pathname.replace(/\/+$/, '') || '/';
   const handled = await kit.handleRaw(
     { url: opsPath, method: req.method, headers: req.headers,
       on: typeof req.on === 'function' ? req.on.bind(req) : undefined },
