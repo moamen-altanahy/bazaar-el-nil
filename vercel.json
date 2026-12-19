@@ -25,6 +25,10 @@
     {
       "source": "/demo/forbidden",
       "destination": "/api/index?ops=demo-forbidden"
+    },
+    {
+      "source": "/demo/rollback",
+      "destination": "/api/index?ops=demo-rollback"
     }
   ]
 }

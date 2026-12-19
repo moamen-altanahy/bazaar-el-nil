@@ -120,6 +120,12 @@ function errorSummary(file) {
 
 function installExpress(app, opts) {
   const o = opts || {};
+  if (typeof o.demoTxn === 'function') {
+    app.post('/demo/rollback', async (req, res) => {
+      try { res.json(await o.demoTxn()); }
+      catch (e) { res.status(500).json({ error: String((e && e.message) || e) }); }
+    });
+  }
   // One JSON access-log line per request, carrying the request id the app already sets.
   app.use((req, res, next) => {
     const started = process.hrtime.bigint();
@@ -226,6 +232,12 @@ async function handleRaw(req, res, opts) {
     const { ok, body } = await healthBody(o);
     body.request_id = rid;
     return send(ok ? 200 : 503, body);
+  }
+  if (p === '/demo/rollback') {
+    if (typeof o.demoTxn !== 'function') return send(501, { error: 'this project has no rollback probe wired yet',
+      note: 'the page only offers this button where the probe exists' });
+    try { return send(200, await o.demoTxn()); }
+    catch (e) { return send(500, { error: String((e && e.message) || e) }); }
   }
   if (p === '/demo/limited') return demoLimited(req, res, send);
   if (p === '/demo/forbidden') return demoForbidden(req, res, send);
