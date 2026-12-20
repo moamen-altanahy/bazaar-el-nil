@@ -48,8 +48,7 @@ number returns nothing.
 
 ## What is deliberately not there
 
-No payment: an order is placed, not paid. No live price feed: prices are observations and the page says so. No restore drill
-recorded, and no staging deployment with its own database.
+No payment: an order is placed, not paid. No live price feed: prices are observations and the page says so. A restore drill runs and its report is committed at `docs/restore-drill.json`. Staging is a second deployment of the same code with its own database, at https://bazaar-el-nil-staging.vercel.app.
 
 ---
 

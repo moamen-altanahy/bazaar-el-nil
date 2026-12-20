@@ -57,7 +57,7 @@ statements (74.13% branches, 100% functions) and a p95 of 25.1 ms over 200 reque
 
 ## Known limits
 
-- No restore drill recorded for the database.
+- A restore drill runs and its report is committed: `scripts/restore-drill.mjs` restores a backup into a scratch database and compares every table's row count; the last run compared 6 tables and 2 rows and they matched (`docs/restore-drill.json`).
 - Prices are observations from public receipt data, not a live price feed; the product sheet says so per product.
 - No payment processing: an order is placed, not paid.
-- No staging deployment with its own database.
+- Staging is a second deployment of the same code with its own database, at https://bazaar-el-nil-staging.vercel.app.

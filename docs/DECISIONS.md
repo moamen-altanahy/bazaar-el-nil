@@ -47,6 +47,6 @@ holds.
 
 ## Limits of the free tier
 
-- No restore drill recorded.
-- No staging deployment with its own database.
+- A restore drill runs and its report is committed: `scripts/restore-drill.mjs` restores a backup into a scratch database and compares every table's row count; the last run compared 6 tables and 2 rows and they matched (`docs/restore-drill.json`).
+- Staging is a second deployment of the same code with its own database, at https://bazaar-el-nil-staging.vercel.app.
 - Prices are observations, not a live feed; the product sheet says which shop, city and date.
