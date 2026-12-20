@@ -52,7 +52,7 @@ jobs:
 
       - name: Start the app
         run: |
-          node server.js > /tmp/app.log 2>&1 &
+          node scripts/dev-server.js > /tmp/app.log 2>&1 &
           for i in $(seq 1 60); do
             curl -sf http://127.0.0.1:3000/health > /dev/null && exit 0
             sleep 2

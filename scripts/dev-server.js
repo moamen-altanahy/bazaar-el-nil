@@ -2,7 +2,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
-const handler = require('./api/index');
+const handler = require('../api/index');
 
 const STATIC = { '/': 'index.html', '/ui.js': 'ui.js', '/styles.css': 'styles.css' };
 const PORT = process.env.PORT || 3000;
@@ -15,8 +15,18 @@ http.createServer((req, res) => {
   const pathOnly = req.url.split('?')[0].replace(/\/+$/, '') || '/';
   if (req.url.startsWith('/api/') || OPS.includes(pathOnly)) return handler(req, res);
   const file = STATIC[req.url.split('?')[0]];
-  if (!file) { res.statusCode = 404; return res.end('not found'); }
+  if (!file) { res.statusCode = 404; res.setHeader('Content-Type', 'application/json; charset=utf-8'); return res.end('{"error":"not found"}'); }
+  const full = path.join(__dirname, '..', file);
+  if (!fs.existsSync(full)) {
+    // Never leave the request hanging because a file the deployment did not bundle is missing:
+    // answer, and say what was missing.
+    res.statusCode = 500;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    return res.end(JSON.stringify({ error: 'the deployment is missing a static file', missing: file }));
+  }
   const type = file.endsWith('.js') ? 'application/javascript' : file.endsWith('.css') ? 'text/css' : 'text/html';
   res.setHeader('Content-Type', type + '; charset=utf-8');
-  fs.createReadStream(path.join(__dirname, file)).pipe(res);
+  const stream = fs.createReadStream(full);
+  stream.on('error', () => { res.statusCode = 500; res.end('{"error":"could not read the file"}'); });
+  stream.pipe(res);
 }).listen(PORT, () => console.log('bazaar on http://localhost:' + PORT));

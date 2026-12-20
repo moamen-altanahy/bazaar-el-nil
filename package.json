@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "description": "Bazaar El-Nil: a small imported-goods store with a real catalog and real receipt prices",
-  "main": "server.js",
+  "main": "scripts/dev-server.js",
   "scripts": {
-    "start": "node server.js",
+    "start": "node scripts/dev-server.js",
     "test": "node --test tests/*.test.js",
     "init-db": "node scripts/init-db.js",
     "seed": "node scripts/seed.js",
