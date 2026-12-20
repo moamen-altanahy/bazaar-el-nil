@@ -2,7 +2,7 @@
   "functions": {
     "api/*.js": {
       "maxDuration": 15,
-      "includeFiles": "{status.json,ops/**}"
+      "includeFiles": "{status.json,ops/**,docs/walkthrough-video.mp4}"
     }
   },
   "rewrites": [
@@ -29,6 +29,10 @@
     {
       "source": "/demo/rollback",
       "destination": "/api/index?ops=demo-rollback"
+    },
+    {
+      "source": "/demo/video",
+      "destination": "/api/index?ops=demo-video"
     }
   ]
 }
