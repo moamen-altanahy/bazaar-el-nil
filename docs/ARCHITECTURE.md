@@ -1,49 +1,63 @@
-# Architecture — Bazaar El-Nil: Mini Online Store
+# Architecture — Bazaar El-Nil grocery store
 
-بازار النيل: متجر إلكتروني مصغر
+**What it is.** A small imported-groceries store that actually works: 31 real products in five aisles with prices taken from
+shopping receipts, a cart priced on the server, stock that goes down when an order lands, and an order a customer can track by
+number and phone. Every product shows the observation behind its price: the shop, the city and the receipt date.
 
-## What it does
+**Live store.** https://moamen-altanahy.github.io/bazaar-el-nil/ · **API.** https://bazaar-el-nil.vercel.app/api/catalog ·
+**Code.** https://github.com/moamen-altanahy/bazaar-el-nil
 
-A small imported-goods store: catalogue, delivery zones, discount codes, stock checks and orders whose totals are always recomputed on the server.
+## Components
 
-## Shape
+| Layer | Technology | Why |
+| --- | --- | --- |
+| API | Node 22 serverless functions (`api/`) plus `server.js` locally | catalog, cart pricing, orders and tracking are small routes with real rules |
+| Data | PostgreSQL | stock, orders and price observations need a database and a transaction |
+| Pricing | server-side only | the browser holds product codes and quantities, nothing else |
+| Frontend | static page on GitHub Pages | no build step, works on a phone |
+| Hardening | request id, security headers, budgets, JSON logs, error sink, status page | once, for every route |
 
-- Runtime: Node.js 22, plain http handler on Vercel functions, PostgreSQL, static UI
-- Entry points: api/index.js (request handler), server.js (local server), index.html + ui.js (storefront)
-- Data: PostgreSQL: products, zones, codes, orders, order_items
-- Operations endpoints added by the production kit: `GET /health`, `GET /status`, `GET /status.json`,
-  `POST /api/errors`, `GET /api/errors/summary`.
+## Store rules
 
-## Request path
+```
+cart            the browser sends product codes and quantities; the server prices every line from its own table
+stock           checked before the cart is priced; decremented in the order transaction with row locks
+zones           five Cairo/Giza zones, each with its own fee and free-delivery threshold
+codes           BAZAAR10: 10% off over 500 EGP; WELCOME50: 50 EGP off over 300 EGP
+                a code that does not qualify comes back with the reason, never silently dropped
+order number    BZ-261204-0002
+tracking        order number plus the mobile it was placed with; another number gets nothing
+price source    every product shows the shop, the city and the receipt date behind its price
+```
 
-1. A request arrives with (or is given) an `X-Request-ID`. Every response carries it back.
-2. Security headers are set once, in one place, before any route runs.
-3. Writes pass a per-client rate limit whose budget comes from the environment, so CI can raise it.
-4. The route validates its input, runs its query or transaction, and answers JSON.
-5. The access log writes one JSON object per line: timestamp, level, request id, method, path, status, duration.
-6. An unexpected failure answers a JSON error with the request id and logs the stack under the same id, so a
-   user's screenshot can be traced to one log line.
+## Data model
+
+| Table | Carries |
+| --- | --- |
+| `products` | barcode, name, aisle, unit, price, stock |
+| `price_observations` | the receipt behind a price: shop, city, date, amount |
+| `orders` | public number, customer, mobile, address, zone, totals, status |
+| `order_items` | product, quantity, unit price at the time of the order |
+| `audit_log` | writes, with the request id |
+| `error_events` | browser and server errors |
+
+Invariants: a line price always comes from the server's table; stock never goes negative (row lock inside the order
+transaction); an order keeps the price it was placed at; tracking requires the matching phone number.
 
 ## Routes
 
-- `GET /api/catalog`
-- `GET /api/product`
-- `POST /api/quote`
-- `POST /api/orders`
-- `GET /api/orders`
+- `GET /api/catalog`, `POST /api/cart`, `POST /api/orders`, `GET /api/orders?number=&phone=` (tracking)
+- `GET /health`, `GET /status`, `POST /api/errors`, `GET /api/errors/summary`
 
-## Where the numbers on /status come from
+## Where the numbers on the status page come from
 
-`.github/workflows/ci.yml` runs the test suite with coverage, starts the app, runs the end-to-end checks and
-the load test, then `scripts/status-report.mjs` (or `status_report.py`) writes `status.json` from those
-outputs and commits it back with `[skip ci]`. The deployed app serves that file at `/status.json` and renders
-it at `/status`. No number on that page is typed by hand.
+CI runs the unit and API tests with coverage, starts the app, runs the end-to-end script and the load test (200 requests), then
+writes `status.json`, which `/status` renders. The committed run records 37 tests passed, 0 failed, coverage of 81.68%
+statements (74.13% branches, 100% functions) and a p95 of 25.1 ms over 200 requests with 0 errors.
 
-## Health
+## Known limits
 
-`/health` checks the dependencies the app cannot work without (the database, and the cache where there is
-one) and answers 200 when they respond, 503 when one does not. It never needs a login, so a monitor can call it.
-
-## Limits of the free tier
-
-See `docs/DECISIONS.md`, section "Limits of the free tier".
+- No restore drill recorded for the database.
+- Prices are observations from public receipt data, not a live price feed; the product sheet says so per product.
+- No payment processing: an order is placed, not paid.
+- No staging deployment with its own database.

@@ -1,43 +1,52 @@
-# Technical decisions — Bazaar El-Nil: Mini Online Store
+# Technical decisions — Bazaar El-Nil
 
-Each decision below is the one the running deployment actually takes, with the reason and the cost.
+## D-001 — The browser holds codes and quantities, nothing else
 
-## 1. Status numbers are generated files
+**Chosen.** The cart posts product codes and quantities; the server prices every line from its own table and returns the totals.
+**Rejected.** A cart that carries prices and a total.
+**Why.** A price in the browser is a price a customer can change, and a stale price is a wrong order.
+**Cost.** Pricing a cart change is a round trip.
 
-`status.json` is written by CI from the runner's own output and committed back with `[skip ci]`. A number
-typed into the page would be a claim; this is a measurement. The committed copy says `"generated": false`
-until a real run replaces it, so an unmeasured deployment is visible as one.
+## D-002 — Every price shows the receipt behind it
 
-## 2. One operations surface for every project
+**Chosen.** `price_observations` stores the shop, the city and the date for a price, and the product sheet shows them next to the
+number of observations for that barcode.
+**Rejected.** A price column with no provenance.
+**Why.** A grocery price is an observation, not a fact; showing where it came from is what makes it checkable, and it is the
+honest way to use public receipt data.
+**Cost.** More data to keep, and a product with one observation looks less certain than one with twenty, which is true.
 
-`/health`, `/status`, `/status.json`, `/api/errors` and `/api/errors/summary` are the same shape in every
-project of the set, so a monitor, a load test and a reviewer only have to learn them once.
+## D-003 — Stock is decremented inside the order transaction
 
-## 3. The access log is JSON lines on stdout
+**Chosen.** The order and its lines are written and the stock decremented in one transaction with row locks.
+**Rejected.** A stock check before the write.
+**Why.** Two orders for the last unit is the normal failure of a store; a lock inside the transaction is the only thing that
+holds.
+**Cost.** Orders for one product serialise for the length of the transaction.
 
-One object per request with the request id, method, path, status and duration. Any collector reads it
-without a parser, and the request id matches the one the user sees in an error message.
+## D-004 — A refused discount code says why
 
-## 4. Error tracking is internal
+**Chosen.** `BAZAAR10` and `WELCOME50` are validated server-side, and a code that does not qualify returns the reason.
+**Rejected.** Silently dropping an ineligible code.
+**Why.** A code that disappears makes the customer think it applied; the reason is the only useful answer.
+**Cost.** The UI has to render a refusal, which is more work than hiding it.
 
-The browser posts uncaught errors to `POST /api/errors`; the row keeps the message, stack, url, user agent
-and request id. The summary endpoint reports the count and the last few. No third-party account is needed
-and none is assumed, so the tracking works on any host.
+## D-005 — Tracking needs the phone number
 
-## 5. Rate limits are configuration
+**Chosen.** `GET /api/orders/:number` returns the order only when the mobile on it matches.
+**Rejected.** A tracking page keyed on the order number alone.
+**Why.** Order numbers are sequential and guessable; the phone number is the cheapest second factor a customer already knows.
+**Cost.** A customer who mistypes their phone cannot track the order and has to call.
 
-The limit and window come from the environment (`RATE_LIMIT`, `WRITE_LIMIT_PER_HOUR`), so the CI run can
-raise them and the login and write routes keep their own tighter budgets.
+## D-006 — Numbers on the status page come from the run
 
-## 6. Totals are always recomputed on the server
+**Chosen.** `status.json` is written from the test, e2e and load outputs.
+**Rejected.** Typed numbers.
+**Why.** The page must describe the deployed code.
+**Cost.** CI needs write permission, and the commit carrying the numbers deploys.
 
 ## Limits of the free tier
 
-- The storefront is a static page, so the security headers that matter are the ones the API sets on its JSON answers.
-- Rate limiting is per function instance on Vercel; the write limiter is a per-instance budget.
-
-## What is deliberately not here
-
-- No background worker, queue or cron that the hosting plan does not provide.
-- No claim of a global rate limit where the host runs several stateless instances.
-- No customer data, no real personal data and no shared credentials in the seed.
+- No restore drill recorded.
+- No staging deployment with its own database.
+- Prices are observations, not a live feed; the product sheet says which shop, city and date.

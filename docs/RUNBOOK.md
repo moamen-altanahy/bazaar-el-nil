@@ -1,48 +1,68 @@
-# Runbook — Bazaar El-Nil: Mini Online Store
+# Runbook — Bazaar El-Nil
 
-## Run it locally
+## 1. Check the service
+
+```bash
+curl -s https://bazaar-el-nil.vercel.app/health | jq .
+curl -s https://bazaar-el-nil.vercel.app/api/catalog | jq '.products | length'
+```
+
+`/health` checks the database; the catalog returns 31 products, the fastest proof that the seed landed.
+
+## 2. Run it locally
 
 ```bash
 npm ci
-node server.js
+export DATABASE_URL="postgresql://user:pass@host/db"
+node scripts/init-db.js && node scripts/seed.js
+node server.js          # http://127.0.0.1:3000
 ```
 
-Then open http://127.0.0.1:3000/health — it answers `{"status":"ok"}` when the database is reachable.
-
-## Environment
+## 3. Environment
 
 | Variable | Meaning |
 | --- | --- |
-| `PORT` | Port the app listens on |
-| `DATABASE_URL` | Database connection string where the project uses a server |
-| `RATE_LIMIT` / `WRITE_LIMIT_PER_HOUR` | Per-client request budgets |
-| `GIT_COMMIT` | Commit shown on `/health`; CI sets it |
-| `APP_VERSION` | Version shown on `/health` |
+| `DATABASE_URL` | Postgres connection string, required |
+| `RATE_LIMIT` | request budget per client |
+| `APP_VERSION` | reported on `/health` |
 
-## Tests
+## 4. Tests, the way CI runs them
 
 ```bash
-node scripts/test-run.mjs 'tests/*.test.js'
-node scripts/load-test.mjs        # p95 against a running copy
+npm test                       # pricing, stock and API tests with coverage
+node tests/api.e2e.mjs         # end-to-end against a running app
+node scripts/load-test.mjs     # 200 requests
+node scripts/status-report.mjs # writes status.json
 ```
 
-## Deploy
+## 5. Deploy
 
-Push to `main`; CI runs the suite, writes `status.json`, commits it back, and the host deploys that commit.
-Push to `staging` for the second deployment with its own data.
+Push to `main`: Vercel deploys the API, and the store page publishes to GitHub Pages from the same branch.
 
-## Rollback
+## 6. Rollback
 
-Revert the bad commit on `main` and push. The host redeploys the previous commit; `status.json` follows it,
-so the status page always describes the code that is serving.
+Revert the commit and push. Orders and stock live in Postgres; a code rollback does not move them, so a wrong stock decrement
+has to be corrected with a movement, not by reverting code.
 
-## Restore from backup
+## 7. Backup and restore
 
-Postgres: `pg_dump` and `pg_restore` into a fresh database, then compare row counts for products, orders and order_items. The catalog can also be rebuilt from `data/catalog.json` with `node scripts/seed.js`.
+```bash
+pg_dump "$DATABASE_URL" -Fc > bazaar-$(date +%F).dump
+pg_restore -d "$DATABASE_URL" --clean --if-exists bazaar-$(date +%F).dump
+```
 
-## When something looks wrong
+No drill result is recorded in `status.json` for this project; the export is the only backup that exists.
 
-1. `curl -s <url>/health` — 503 means a dependency is down; the body names which one.
-2. `<url>/status` — the numbers from the last CI run, including the run link.
-3. Grep the log for the request id the user reported: `requestId=<id>`.
-4. `curl -s <url>/api/errors/summary` — the last client-side errors with their request ids.
+## 8. When something looks wrong
+
+1. `GET /health` — the database check.
+2. `GET /api/catalog` — an empty list means the seed did not run.
+3. `GET /api/orders/:number?phone=` — tracking; a wrong phone returns nothing by design.
+4. Take the request id from the response headers and grep the logs.
+
+| Symptom | Likely cause | What to do |
+| --- | --- | --- |
+| Order refused | not enough stock, or a quantity below the unit step | the response says which |
+| Discount code ignored | it does not meet its threshold | the response carries the reason; check the code rules |
+| Tracking returns nothing | the phone does not match the order | ask the customer for the number used at checkout |
+| Price looks odd | it is an observation from one receipt | the product sheet shows the shop, city and date |
