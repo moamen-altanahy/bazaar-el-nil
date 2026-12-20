@@ -62,7 +62,7 @@ async function healthBody(opts) {
       status: ok ? 'ok' : 'degraded',
       app: opts.appName || 'app',
       version: opts.version || process.env.APP_VERSION || '1.2.0',
-      commit: String(process.env.GIT_COMMIT || process.env.VERCEL_GIT_COMMIT_SHA || 'dev').slice(0, 12),
+      commit: String(process.env.VERCEL_GIT_COMMIT_SHA || process.env.GIT_COMMIT || 'dev').slice(0, 12),
       uptimeSeconds: Math.round((Date.now() - STARTED_AT) / 1000),
       checks,
     },
@@ -221,6 +221,10 @@ async function handleRaw(req, res, opts) {
     res.statusCode = status;
     res.setHeader('Content-Type', type || 'application/json; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store');
+    // The same two headers the rest of the app sends: a browser must not sniff the type, and every
+    // answer carries the id that ties it to its log line.
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Request-ID', rid);
     res.end(typeof body === 'string' ? body : JSON.stringify(body));
     return true;
   };
