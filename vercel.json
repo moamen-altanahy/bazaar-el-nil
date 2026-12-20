@@ -29,6 +29,10 @@
     {
       "source": "/demo/rollback",
       "destination": "/api/index?ops=demo-rollback"
+    },
+    {
+      "source": "/status-sections.json",
+      "destination": "/api/index?ops=statussections"
     }
   ]
 }

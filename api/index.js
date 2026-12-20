@@ -172,6 +172,7 @@ module.exports = async function handler(req, res) {
   const opsPath = ops === 'status' ? '/status' : ops === 'statusjson' ? '/status.json'
     : ops === 'health' ? '/health' : ops === 'demo-limited' ? '/demo/limited'
     : ops === 'demo-forbidden' ? '/demo/forbidden' : ops === 'demo-rollback' ? '/demo/rollback' : ops === 'demo-video' ? '/demo/video'
+    : ops === 'statussections' ? '/status-sections.json'
     : url.pathname.replace(/\/+$/, '') || '/';
   const handled = await kit.handleRaw(
     { url: opsPath, method: req.method, headers: req.headers,
