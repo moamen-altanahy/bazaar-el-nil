@@ -4,7 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const handler = require('../api/index');
 
-const STATIC = { '/': 'index.html', '/ui.js': 'ui.js', '/styles.css': 'styles.css' };
+const STATIC = { '/': 'index.html', '/ui.js': 'ui.js', '/styles.css': 'styles.css',
+                 '/demo/video': 'docs/walkthrough-video.mp4' };
 const PORT = process.env.PORT || 3000;
 
 // The three operations paths are rewritten to the function on Vercel (see vercel.json);
@@ -24,7 +25,8 @@ http.createServer((req, res) => {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     return res.end(JSON.stringify({ error: 'the deployment is missing a static file', missing: file }));
   }
-  const type = file.endsWith('.js') ? 'application/javascript' : file.endsWith('.css') ? 'text/css' : 'text/html';
+  const type = file.endsWith('.js') ? 'application/javascript' : file.endsWith('.css') ? 'text/css'
+    : file.endsWith('.mp4') ? 'video/mp4' : 'text/html';
   res.setHeader('Content-Type', type + '; charset=utf-8');
   const stream = fs.createReadStream(full);
   stream.on('error', () => { res.statusCode = 500; res.end('{"error":"could not read the file"}'); });

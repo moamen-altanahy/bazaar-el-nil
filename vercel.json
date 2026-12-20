@@ -7,10 +7,6 @@
   },
   "rewrites": [
     {
-      "source": "/demo/video",
-      "destination": "/docs/walkthrough-video.mp4"
-    },
-    {
       "source": "/health",
       "destination": "/api/index?ops=health"
     },
