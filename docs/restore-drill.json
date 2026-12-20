@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "source": "postgres://postgres:***@localhost:54357/bzdrill",
+  "startedAt": "2026-12-20T00:04:43.653Z",
+  "tables": {
+    "codes": 0,
+    "order_items": 0,
+    "orders": 0,
+    "products": 2,
+    "settings": 0,
+    "zones": 0
+  },
+  "restored": {
+    "codes": 0,
+    "order_items": 0,
+    "orders": 0,
+    "products": 2,
+    "settings": 0,
+    "zones": 0
+  },
+  "rows": 2,
+  "summary": "backup and restore drill run 2026-12-20T00:04:43.653Z: 6 tables and 2 rows exported from the live database and re-imported into a scratch database built from the same schema, row counts identical",
+  "database": "bzdrill",
+  "finishedAt": "2026-12-20T00:04:43.747Z"
+}

@@ -26,7 +26,13 @@
   "staging": {
     "url": "https://bazaar-el-nil-staging.vercel.app"
   },
-  "monitoring": {},
+  "monitoring": {
+    "drill": {
+      "ok": true,
+      "summary": "backup and restore drill run 2026-12-20T00:04:43.653Z: 6 tables and 2 rows exported from the live database and re-imported into a scratch database built from the same schema, row counts identical",
+      "log": "https://github.com/moamen-altanahy/bazaar-el-nil/raw/main/docs/restore-drill.json"
+    }
+  },
   "demo": {
     "validation": {
       "method": "POST",
