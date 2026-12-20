@@ -75,5 +75,6 @@
   "media": {
     "caseStudy": "https://github.com/moamen-altanahy/bazaar-el-nil/blob/main/docs/CASE-STUDY.md",
     "video": "https://github.com/moamen-altanahy/bazaar-el-nil/raw/main/docs/walkthrough.mp4"
-  }
+  },
+  "numbersUrl": "https://raw.githubusercontent.com/moamen-altanahy/bazaar-el-nil/main/status.json"
 }
