@@ -1,29 +1,40 @@
 {
   "generated": true,
-  "generatedAt": "2026-12-19T00:22:46.592Z",
-  "commit": "6772c7a717abfec6e00f47c6aa5e42f7a2a259f6",
+  "generatedAt": "2026-12-20T01:35:38.943Z",
+  "commit": "a7979bce9d89fac4cc8d1d11e868888418b97220",
   "branch": "main",
-  "runId": "50417443852",
-  "runUrl": "https://github.com/moamen-altanahy/bazaar-el-nil/actions/runs/50417443852",
+  "runId": "50565651238",
+  "runUrl": "https://github.com/moamen-altanahy/bazaar-el-nil/actions/runs/50565651238",
   "tests": {
     "unit": 28,
     "integration": 0,
     "e2e": 9,
+    "skipped": 0,
     "total": 37,
     "passed": 37,
-    "failed": 0
+    "failed": 0,
+    "valid": true
   },
   "coverage": {
-    "statements": 81.68,
-    "branches": 74.13,
-    "functions": 100,
-    "lines": 81.68
+    "statements": 81.79,
+    "branches": 72.47,
+    "functions": 96.77,
+    "lines": 81.79
   },
   "load": {
-    "p95Ms": 25.1,
+    "p95Ms": 28.6,
     "requests": 200,
     "errors": 0,
     "rateLimited": 0
+  },
+  "audit": {
+    "tool": "npm audit",
+    "critical": 0,
+    "high": 0,
+    "moderate": 0,
+    "low": 0,
+    "total": 0,
+    "at": "2026-12-20"
   },
   "whatsNew": [
     "A production status page at /status, generated from the CI run.",
