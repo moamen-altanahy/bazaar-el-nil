@@ -3,8 +3,8 @@ const path = require('node:path');
 const { getPool } = require('../lib/db');
 const { round2 } = require('../lib/pricing');
 
-const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'catalog.json'), 'utf8'));
-const rates = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'rates.json'), 'utf8'));
+const catalog = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'data', 'catalog.json'), 'utf8'));
+const rates = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'public', 'data', 'rates.json'), 'utf8'));
 
 // Stock is this shop's own inventory, set deterministically per product so a reseed is stable.
 function stockFor(code) {

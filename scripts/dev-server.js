@@ -16,7 +16,7 @@ http.createServer((req, res) => {
   if (req.url.startsWith('/api/') || OPS.includes(pathOnly)) return handler(req, res);
   const file = STATIC[req.url.split('?')[0]];
   if (!file) { res.statusCode = 404; res.setHeader('Content-Type', 'application/json; charset=utf-8'); return res.end('{"error":"not found"}'); }
-  const full = path.join(__dirname, '..', file);
+  const full = path.join(__dirname, '..', 'public', file);
   if (!fs.existsSync(full)) {
     // Never leave the request hanging because a file the deployment did not bundle is missing:
     // answer, and say what was missing.
