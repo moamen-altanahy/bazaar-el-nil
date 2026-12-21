@@ -76,5 +76,12 @@
     "caseStudy": "https://github.com/moamen-altanahy/bazaar-el-nil/blob/main/docs/CASE-STUDY.md",
     "video": "https://github.com/moamen-altanahy/bazaar-el-nil/raw/main/docs/walkthrough.mp4"
   },
-  "numbersUrl": "https://raw.githubusercontent.com/moamen-altanahy/bazaar-el-nil/main/status.json"
+  "numbersUrl": "https://raw.githubusercontent.com/moamen-altanahy/bazaar-el-nil/main/status.json",
+  "limits": [
+    "The numbers above come from the CI run at the commit named in the tests row, not from the request that served this page. CI commits them back after the build, so a deployment can trail its own numbers by one build.",
+    "Free tier only: there is no uptime SLA, and the first request after an idle period can take seconds while the function starts.",
+    "The deployment quota is shared across all 22 projects and can be exhausted. On 21 December 2026 it was, and new builds were refused with no warning on the site.",
+    "Staging is a second deployment of the same code; it does not carry production data.",
+    "Data lives in a Neon free-tier Postgres, with its storage and monthly transfer limits."
+  ]
 }
