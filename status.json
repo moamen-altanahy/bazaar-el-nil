@@ -1,10 +1,10 @@
 {
   "generated": true,
-  "generatedAt": "2026-12-20T01:42:49.760Z",
-  "commit": "4b2be9a186535f3c59b93bfca155881aa69bed0b",
+  "generatedAt": "2026-12-20T01:51:32.505Z",
+  "commit": "7a5562165083e7ba60792c15e0a7349e6cb2e7d3",
   "branch": "main",
-  "runId": "50566316512",
-  "runUrl": "https://github.com/moamen-altanahy/bazaar-el-nil/actions/runs/50566316512",
+  "runId": "50567067539",
+  "runUrl": "https://github.com/moamen-altanahy/bazaar-el-nil/actions/runs/50567067539",
   "tests": {
     "unit": 28,
     "integration": 0,
@@ -22,7 +22,7 @@
     "lines": 81.79
   },
   "load": {
-    "p95Ms": 32.9,
+    "p95Ms": 29.1,
     "requests": 200,
     "errors": 0,
     "rateLimited": 0
