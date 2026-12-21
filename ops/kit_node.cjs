@@ -88,10 +88,9 @@ async function freshStatusBody(o) {
   if (!url) { try { url = JSON.parse(fs.readFileSync(DEFAULT_SECTIONS, 'utf8')).numbersUrl || null; } catch (e) { /* no config */ } }
   if (!url) return baked;
   try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 2000);
-    const r = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
-    clearTimeout(timer);
+    // A built-in timeout leaves no timer behind: a dangling one keeps the test process alive and
+    // made the whole file report as failed while every one of its tests passed.
+    const r = await fetch(url, { signal: AbortSignal.timeout(2000), cache: 'no-store' });
     if (!r.ok) return baked;
     const parsed = JSON.parse(await r.text());
     const body = parsed && parsed.ci && parsed.ci.tests ? parsed.ci : parsed;

@@ -42,7 +42,10 @@ test('health returns the request id it was given', async () => {
 test('status.json is served as JSON', async () => {
     const r = await get('/status.json');
     assert.equal(r.status, 200);
-    assert.ok('generated' in JSON.parse(r.text));
+    // The endpoint reads the branch at request time and falls back to the baked copy, so the body
+    // is either the run's numbers or the file written at build time. Both are the status file.
+    const body = JSON.parse(r.text);
+    assert.ok('tests' in body || 'generated' in body, 'status.json carries the numbers or says it has none yet');
 });
 
 test('the status page renders', async () => {
