@@ -86,19 +86,26 @@ async function freshStatusBody(o) {
   const baked = statusBody(o.statusFile);
   let url = o.numbersUrl || null;
   if (!url) { try { url = JSON.parse(fs.readFileSync(DEFAULT_SECTIONS, 'utf8')).numbersUrl || null; } catch (e) { /* no config */ } }
-  if (!url) return baked;
+  if (!url) return labelled(baked, 'baked');
   try {
     // A built-in timeout leaves no timer behind: a dangling one keeps the test process alive and
     // made the whole file report as failed while every one of its tests passed.
-    const r = await fetch(url, { signal: AbortSignal.timeout(2000), cache: 'no-store' });
-    if (!r.ok) return baked;
+    const r = await fetch(url, { signal: AbortSignal.timeout(6000), cache: 'no-store' });
+    if (!r.ok) return labelled(baked, 'baked');
     const parsed = JSON.parse(await r.text());
     const body = parsed && parsed.ci && parsed.ci.tests ? parsed.ci : parsed;
-    if (!body || !body.tests) return baked;
+    if (!body || !body.tests) return labelled(baked, 'baked');
     return JSON.stringify(Object.assign({}, body, { source: 'branch' }));
   } catch (e) {
-    return baked;  // the baked copy is the fallback, and it says which one answered
+    return labelled(baked, 'baked');
   }
+}
+
+// Whichever copy answers, the body says so. A silent fallback is the fault: a reader comparing
+// the page with the branch cannot tell a stale copy from a fresh one unless the copy admits it.
+function labelled(body, source) {
+  try { return JSON.stringify(Object.assign({}, JSON.parse(body), { source: source })); }
+  catch (e) { return body; }
 }
 
 function statusBody(file) {
