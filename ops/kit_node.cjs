@@ -21,6 +21,37 @@ const DEFAULT_PAGE = path.join(__dirname, 'status.html');
 const DEFAULT_ERRORS = process.env.ERROR_SINK_FILE || '/tmp/client-errors.jsonl';
 const STARTED_AT = Date.now();
 
+// Latency and error counters in a bounded ring: cheap to keep, cheap to read. They are per process
+// since it started, and the answer says so rather than implying a fleet-wide figure. A plain-http
+// app feeds them by calling observe(req, res) at the top of its handler.
+const METRICS = { startedAt: new Date().toISOString(), latencies: [], errors: 0, requests: 0 };
+const pct = (sorted, p) => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))] : null);
+
+function observe(req, res) {
+  // A test double may stand in for the response; only a real one can be timed.
+  if (!res || typeof res.on !== 'function' || res.__kitObserved) return;
+  res.__kitObserved = true;
+  const started = process.hrtime.bigint();
+  res.on('finish', () => {
+    const ms = Number((process.hrtime.bigint() - started) / 1000000n);
+    METRICS.requests += 1;
+    if (res.statusCode >= 500) METRICS.errors += 1;
+    METRICS.latencies.push(ms);
+    if (METRICS.latencies.length > 1000) METRICS.latencies.shift();
+  });
+}
+
+function metricsBody() {
+  const sorted = METRICS.latencies.slice().sort((a, b) => a - b);
+  return {
+    process: { startedAt: METRICS.startedAt, uptimeSeconds: Math.round((Date.now() - STARTED_AT) / 1000) },
+    requests: METRICS.requests,
+    errors5xx: METRICS.errors,
+    latencyMs: { p50: pct(sorted, 50), p95: pct(sorted, 95), p99: pct(sorted, 99), sample: sorted.length },
+    note: 'per process since it started, not a fleet-wide figure: a serverless host runs several instances and recycles them',
+  };
+}
+
 function commitId() {
   const env = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GIT_COMMIT;
   if (env) return String(env).slice(0, 12);
@@ -205,6 +236,7 @@ function installExpress(app, opts) {
   // One JSON access-log line per request, carrying the request id the app already sets.
   app.use((req, res, next) => {
     const started = process.hrtime.bigint();
+    observe(req, res);
     res.on('finish', () => {
       log('info', 'request', {
         requestId: req.id || req.requestId || res.getHeader('X-Request-ID') || '',
@@ -311,6 +343,8 @@ async function handleRaw(req, res, opts) {
   const rid = o.requestId || (typeof res.getHeader === 'function' && res.getHeader('X-Request-ID')) || newRequestId(req);
   // /api/health and friends are the same answers, because some apps route everything under /api.
   const p = url.pathname.replace(/^\/api(?=\/)/, '') || '/';
+  observe(req, res);
+  if (p === '/metrics') return send(200, metricsBody());
   if (p === '/health') {
     const { ok, body } = await healthBody(o);
     body.request_id = rid;
@@ -366,4 +400,4 @@ async function handleRaw(req, res, opts) {
   return false;
 }
 
-module.exports = { installExpress, handleRaw, healthBody, log, readBodyLimited, newRequestId, ROOT };
+module.exports = { installExpress, handleRaw, healthBody, log, readBodyLimited, newRequestId, observe, metricsBody, ROOT };

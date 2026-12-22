@@ -159,6 +159,8 @@ async function track(db, number, phone) {
 const writeLimiter = new H.WindowLimiter(12, 60 * 1000);
 
 module.exports = async function handler(req, res) {
+  // Count this request towards the latency and 5xx numbers /api/metrics reports.
+  kit.observe(req, res);
   const rid = H.requestId(req);
   H.applyHeaders(res, req, rid);
   if (req.method === 'OPTIONS') return send(res, 204, {});
