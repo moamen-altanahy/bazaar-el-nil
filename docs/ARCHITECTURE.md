@@ -61,3 +61,10 @@ statements (74.13% branches, 100% functions) and a p95 of 25.1 ms over 200 reque
 - Prices are observations from public receipt data, not a live price feed; the product sheet says so per product.
 - No payment processing: an order is placed, not paid.
 - Staging is a second deployment of the same code with its own database, at https://bazaar-el-nil-staging.vercel.app.
+
+## Audit log (added 22 Dec 2026)
+
+An accepted order writes one row to `audit`: the action (`POST /api/orders`), the request id that is
+also echoed in the response, and the order number. A refused order writes no row, because it changed
+nothing. `GET /api/audit` returns the newest rows and is the evidence behind the Security row on the
+status page — a log nobody can read is not proof of anything.

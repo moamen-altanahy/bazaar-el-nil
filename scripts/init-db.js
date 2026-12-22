@@ -1,6 +1,14 @@
 const { getPool } = require('../lib/db');
 
 const SQL = `
+CREATE TABLE IF NOT EXISTS audit (
+  id SERIAL PRIMARY KEY,
+  ts TIMESTAMPTZ NOT NULL DEFAULT now(),
+  action TEXT NOT NULL,
+  request_id TEXT,
+  detail JSONB
+);
+CREATE INDEX IF NOT EXISTS idx_audit_ts ON audit(ts DESC);
 CREATE TABLE IF NOT EXISTS products (
   code text PRIMARY KEY,
   name text NOT NULL,

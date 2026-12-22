@@ -238,7 +238,21 @@ module.exports = async function handler(req, res) {
     if (path === '/orders' && req.method === 'POST') {
       const body = await readBody(req);
       const r = await createOrder(db, body);
+      // One row per change, written after it succeeded: the status page points at /audit as the
+      // proof that the log exists, so it has to be readable by anyone, not just written.
+      if (r.status < 400) {
+        db.query('INSERT INTO audit (action, request_id, detail) VALUES ($1,$2,$3)',
+                 ['POST /api/orders', rid, JSON.stringify({ order: r.body && r.body.number ? r.body.number : null })])
+          .catch(function () {});   // a log that fails must never fail the order
+      }
       return send(res, r.status, r.body);
+    }
+
+    if (path === '/audit' && req.method === 'GET') {
+      const limit = Math.min(Math.max(Number(url.searchParams.get('limit')) || 25, 1), 100);
+      const { rows } = await db.query(
+        'SELECT id, ts, action, request_id FROM audit ORDER BY ts DESC LIMIT $1', [limit]);
+      return send(res, 200, { count: rows.length, rows: rows });
     }
 
     if (path === '/orders' && req.method === 'GET') {

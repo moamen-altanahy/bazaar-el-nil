@@ -9,8 +9,8 @@
     "api": "https://github.com/moamen-altanahy/bazaar-el-nil/blob/main/docs/ARCHITECTURE.md#routes"
   },
   "security": {
-    "audit": null,
-    "note": "Orders are recorded, but there is no per-change audit row yet. Pending.",
+    "audit": "/api/audit",
+    "note": "Every order that is accepted writes a row to the audit table with the request id; GET /api/audit returns the newest 25. A refused order writes none, and a 429 carries Retry-After.",
     "rateLimit": "per client, from the environment (RATE_LIMIT / WRITE_LIMIT_PER_HOUR)",
     "evidence": [
       {
