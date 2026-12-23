@@ -273,6 +273,13 @@ module.exports = async function handler(req, res) {
     // that script runs by hand, so a database seeded before the table existed answered 500 on
     // /api/audit for everyone. CREATE TABLE IF NOT EXISTS costs one round trip on a cold start.
     if (path === '/audit' && req.method === 'GET') {
+      // Audit rows carry IP addresses and request ids: not public. Fail closed when no key is set.
+      const key = process.env.AUDIT_KEY;
+      if (!key) return send(res, 503, { error: 'the audit log is not exposed: AUDIT_KEY is not configured on this deployment' });
+      const sent = String(req.headers['x-audit-key'] || '');
+      if (sent.length !== key.length || !require('node:crypto').timingSafeEqual(Buffer.from(sent), Buffer.from(key))) {
+        return send(res, 401, { error: 'audit log requires the x-audit-key header' });
+      }
       await ensureAuditTable(db);
       const limit = Math.min(Math.max(Number(url.searchParams.get('limit')) || 25, 1), 100);
       const { rows } = await db.query(

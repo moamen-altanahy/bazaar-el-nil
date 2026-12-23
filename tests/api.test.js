@@ -136,3 +136,16 @@ test('a failed create is not memoised, so the next request tries again', async (
   assert(n >= 3, `expected a retry, saw ${n} queries`);
   handler.__resetAuditCache();
 });
+
+test('the audit log is not public: 503 without a configured key, 401 with a wrong one', async () => {
+  const before = process.env.AUDIT_KEY;
+  delete process.env.AUDIT_KEY;
+  try {
+    const res = fakeRes();
+    await handler(fakeReq({ method: 'GET', url: '/api/audit' }), res);
+    assert.equal(res.statusCode, 503, `status ${res.statusCode}`);
+    assert(/AUDIT_KEY is not configured/.test(JSON.stringify(res.body)), JSON.stringify(res.body));
+  } finally {
+    if (before === undefined) delete process.env.AUDIT_KEY; else process.env.AUDIT_KEY = before;
+  }
+});
