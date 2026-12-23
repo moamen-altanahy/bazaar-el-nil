@@ -1,28 +1,28 @@
 {
   "generated": true,
-  "generatedAt": "2026-12-21T07:31:47.551Z",
-  "commit": "eb071a3e31f88cca60cb728d7784be43a33aef1f",
+  "generatedAt": "2026-12-23T04:45:57.778Z",
+  "commit": "a46bf4a775bc85ae7d34822320dfd9232822a16d",
   "branch": "main",
-  "runId": "50751904529",
-  "runUrl": "https://github.com/moamen-altanahy/bazaar-el-nil/actions/runs/50751904529",
+  "runId": "51249785960",
+  "runUrl": "https://github.com/moamen-altanahy/bazaar-el-nil/actions/runs/51249785960",
   "tests": {
     "unit": 28,
     "integration": 0,
-    "e2e": 9,
+    "e2e": 10,
     "skipped": 0,
-    "total": 37,
-    "passed": 37,
+    "total": 38,
+    "passed": 38,
     "failed": 0,
     "valid": true
   },
   "coverage": {
-    "statements": 81.83,
-    "branches": 72.06,
+    "statements": 80.57,
+    "branches": 71.35,
     "functions": 96.77,
-    "lines": 81.83
+    "lines": 80.57
   },
   "load": {
-    "p95Ms": 35.7,
+    "p95Ms": 29.6,
     "requests": 200,
     "errors": 0,
     "rateLimited": 0
@@ -34,7 +34,7 @@
     "moderate": 0,
     "low": 0,
     "total": 0,
-    "at": "2026-12-21"
+    "at": "2026-12-23"
   },
   "whatsNew": [
     "A production status page at /status, generated from the CI run.",
@@ -42,5 +42,14 @@
     "JSON access logs with a request id on every answer.",
     "An internal error sink at /api/errors with a summary.",
     "CI on GitHub Actions: tests, end-to-end checks, a load test with a p95 budget, status numbers committed back."
-  ]
+  ],
+  "staging": {
+    "url": "https://bazaar-el-nil-staging.vercel.app",
+    "checkedAt": "2026-12-23T04:45:57.778Z",
+    "ok": true,
+    "httpStatus": 200,
+    "commit": "30c7fd18a306",
+    "database": true,
+    "reason": null
+  }
 }
