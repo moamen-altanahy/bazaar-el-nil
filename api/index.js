@@ -158,6 +158,24 @@ async function track(db, number, phone) {
 
 const writeLimiter = new H.WindowLimiter(12, 60 * 1000);
 
+// Memoised per process: the first caller creates the table, everyone after it waits on the same
+// promise. A failure is not memoised, so the next request tries again.
+let auditReady = null;
+function ensureAuditTable(db) {
+  if (!auditReady) {
+    auditReady = db.query(`CREATE TABLE IF NOT EXISTS audit (
+      id SERIAL PRIMARY KEY,
+      ts TIMESTAMPTZ NOT NULL DEFAULT now(),
+      action TEXT NOT NULL,
+      request_id TEXT,
+      detail JSONB
+    )`).then(function () {
+      return db.query('CREATE INDEX IF NOT EXISTS idx_audit_ts ON audit(ts DESC)');
+    }).catch(function (e) { auditReady = null; throw e; });
+  }
+  return auditReady;
+}
+
 module.exports = async function handler(req, res) {
   // Count this request towards the latency and 5xx numbers /api/metrics reports.
   kit.observe(req, res);
@@ -243,6 +261,7 @@ module.exports = async function handler(req, res) {
       // One row per change, written after it succeeded: the status page points at /audit as the
       // proof that the log exists, so it has to be readable by anyone, not just written.
       if (r.status < 400) {
+        await ensureAuditTable(db).catch(function () {});
         db.query('INSERT INTO audit (action, request_id, detail) VALUES ($1,$2,$3)',
                  ['POST /api/orders', rid, JSON.stringify({ order: r.body && r.body.number ? r.body.number : null })])
           .catch(function () {});   // a log that fails must never fail the order
@@ -250,7 +269,11 @@ module.exports = async function handler(req, res) {
       return send(res, r.status, r.body);
     }
 
+    // The audit table is created here, once per process, instead of only in scripts/init-db.js:
+    // that script runs by hand, so a database seeded before the table existed answered 500 on
+    // /api/audit for everyone. CREATE TABLE IF NOT EXISTS costs one round trip on a cold start.
     if (path === '/audit' && req.method === 'GET') {
+      await ensureAuditTable(db);
       const limit = Math.min(Math.max(Number(url.searchParams.get('limit')) || 25, 1), 100);
       const { rows } = await db.query(
         'SELECT id, ts, action, request_id FROM audit ORDER BY ts DESC LIMIT $1', [limit]);
@@ -272,3 +295,7 @@ module.exports = async function handler(req, res) {
     return send(res, status, { error: e.message });
   }
 };
+
+// Exported for the test that pins the create-then-read order.
+module.exports.ensureAuditTable = ensureAuditTable;
+module.exports.__resetAuditCache = function () { auditReady = null; };

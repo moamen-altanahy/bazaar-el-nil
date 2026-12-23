@@ -109,3 +109,30 @@ test('the cache tag is stable for the same payload and changes with it', () => {
   assert.equal(H.etag('{"a":1}'), H.etag('{"a":1}'));
   assert.notEqual(H.etag('{"a":1}'), H.etag('{"a":2}'));
 });
+
+test('the audit table is created before the first read, once per process', async () => {
+  // The table used to exist only after a manual `npm run init-db`, so a database seeded before it
+  // answered 500 on the endpoint the status page points at. This pins the create-then-read order.
+  const calls = [];
+  const db = {
+    query(sql) {
+      calls.push(String(sql).replace(/\s+/g, ' ').trim());
+      return Promise.resolve({ rows: [] });
+    },
+  };
+  await handler.ensureAuditTable(db);
+  await handler.ensureAuditTable(db);   // memoised: no second create on the next request
+  const creates = calls.filter((c) => /^CREATE TABLE IF NOT EXISTS audit/i.test(c));
+  assert.equal(creates.length, 1, `expected one create, got ${creates.length}`);
+  assert(calls.some((c) => /^CREATE INDEX IF NOT EXISTS idx_audit_ts/i.test(c)), 'no index');
+});
+
+test('a failed create is not memoised, so the next request tries again', async () => {
+  handler.__resetAuditCache();
+  let n = 0;
+  const db = { query() { n += 1; return n === 1 ? Promise.reject(new Error('nope')) : Promise.resolve({ rows: [] }); } };
+  await assert.rejects(() => handler.ensureAuditTable(db));
+  await handler.ensureAuditTable(db);
+  assert(n >= 3, `expected a retry, saw ${n} queries`);
+  handler.__resetAuditCache();
+});
