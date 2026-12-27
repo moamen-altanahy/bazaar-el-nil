@@ -92,10 +92,12 @@ const status = {
         ? `${process.env.GITHUB_SERVER_URL || 'https://github.com'}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`
         : null,
     tests: consistent
-        ? { unit, integration, e2e: e2ePassed, skipped: unitSkipped, total, passed, failed, valid: true }
+        ? { unit, integration, e2e: e2ePassed, skipped: unitSkipped, total, passed, failed, valid: true,
+            browser: { passed: browserPassed, failed: browserFailed, skipped: browserSkipped } }
         : { valid: false, unit, integration, e2e: e2ePassed, skipped: unitSkipped,
             total: null, passed: null, failed: null,
             reason: `the runner's own counts disagree: ${passed} passed plus ${failed} failed against a total of ${total}, so this row is held back rather than published` },
+    typescript: typescriptFiles === null ? null : { source: 'src/', files: Number(typescriptFiles) },
     coverage: {
         statements: coverage?.total?.statements?.pct ?? 0,
         branches: coverage?.total?.branches?.pct ?? 0,
