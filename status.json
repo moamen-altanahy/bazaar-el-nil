@@ -1,10 +1,10 @@
 {
   "generated": true,
-  "generatedAt": "2026-12-27T15:38:53.181Z",
-  "commit": "36d40ca00b01d6fc49b509ede0dc5c457f1e6a9b",
+  "generatedAt": "2026-12-27T15:41:34.222Z",
+  "commit": "0ed16fa005c57e2bbe11e519c6f25341ae54d413",
   "branch": "main",
-  "runId": "52131443320",
-  "runUrl": "https://github.com/moamen-altanahy/bazaar-el-nil/actions/runs/52131443320",
+  "runId": "52131747931",
+  "runUrl": "https://github.com/moamen-altanahy/bazaar-el-nil/actions/runs/52131747931",
   "tests": {
     "unit": 31,
     "integration": 0,
@@ -13,7 +13,16 @@
     "total": 48,
     "passed": 48,
     "failed": 0,
-    "valid": true
+    "valid": true,
+    "browser": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "typescript": {
+    "source": "src/",
+    "files": 14
   },
   "coverage": {
     "statements": 67.46,
@@ -22,7 +31,7 @@
     "lines": 69.38
   },
   "load": {
-    "p95Ms": 29.1,
+    "p95Ms": 50,
     "requests": 200,
     "errors": 0,
     "rateLimited": 0
@@ -45,7 +54,7 @@
   ],
   "staging": {
     "url": "https://bazaar-el-nil-staging.vercel.app",
-    "checkedAt": "2026-12-27T15:38:53.181Z",
+    "checkedAt": "2026-12-27T15:41:34.223Z",
     "ok": true,
     "httpStatus": 200,
     "commit": "f8b19c3e5b88",
