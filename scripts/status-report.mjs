@@ -45,6 +45,29 @@ if (e2eLog && existsSync(e2eLog)) {
     }
 }
 
+const playwright = readJson(arg('playwright', 'playwright-report.json'));
+const typescriptFiles = arg('typescript', null);
+
+// The browser suite reports its own counts. A skipped spec is counted as skipped and named, so a
+// deployment that cannot run one test never reads as a full pass.
+let browserPassed = 0;
+let browserFailed = 0;
+let browserSkipped = 0;
+if (playwright && Array.isArray(playwright.suites)) {
+    const walk = (suite) => {
+        for (const spec of suite.specs || []) {
+            for (const t of spec.tests || []) {
+                const status = t.results && t.results.length ? t.results[t.results.length - 1].status : t.status;
+                if (status === 'passed') browserPassed += 1;
+                else if (status === 'skipped') browserSkipped += 1;
+                else browserFailed += 1;
+            }
+        }
+        for (const child of suite.suites || []) walk(child);
+    };
+    for (const suite of playwright.suites) walk(suite);
+}
+
 const unit = tests?.numPassedTests ?? tests?.passed ?? 0;
 const unitFailed = tests?.numFailedTests ?? tests?.failed ?? 0;
 const unitSkipped = tests?.numSkippedTests ?? 0;
@@ -53,9 +76,9 @@ const integrationFailed = tests?.integrationFailed ?? 0;
 
 // The three numbers have to agree with each other before they are published: a row that says
 // "33 passed, 3 failed, out of 33" is a contradiction, and a client reading it is right to doubt it.
-const total = unit + integration + unitFailed + integrationFailed + e2ePassed + e2eFailed;
-const passed = unit + integration + e2ePassed;
-const failed = unitFailed + integrationFailed + e2eFailed;
+const total = unit + integration + unitFailed + integrationFailed + e2ePassed + e2eFailed + browserPassed + browserFailed;
+const passed = unit + integration + e2ePassed + browserPassed;
+const failed = unitFailed + integrationFailed + e2eFailed + browserFailed;
 const consistent = unit >= 0 && unitFailed >= 0 && passed + failed === total && failed <= total - passed;
 const whatsNew = readJson(whatsNewPath)?.items ?? [];
 

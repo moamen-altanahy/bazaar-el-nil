@@ -2,8 +2,8 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ApiRequest, ApiResponse } from './lib/http';
-import handler = require('./api/index');
+import type { ApiRequest, ApiResponse } from '../lib/http';
+import handler = require('../api/index');
 
 const STATIC: Record<string, string> = {
   '/': 'index.html', '/ui.js': 'ui.js', '/styles.css': 'styles.css',

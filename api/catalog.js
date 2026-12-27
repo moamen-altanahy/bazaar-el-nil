@@ -1,1 +1,3 @@
-module.exports = require('./index');
+"use strict";
+const handler = require("./index");
+module.exports = handler;

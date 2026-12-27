@@ -3,7 +3,9 @@
 // the VAT share is reported for the receipt only.
 
 export interface Line { price: number; qty: number; code?: string }
-export interface Zone { id: string; name: string; fee: number; free_over?: number | null }
+// The fee calculation only needs the fee and the free-over threshold; the name is optional so a
+// test can pass the smallest honest object.
+export interface Zone { id: string; name?: string; fee: number; free_over?: number | null }
 export interface DiscountCode {
   code: string;
   kind: 'percent' | 'fixed' | string;
@@ -85,7 +87,7 @@ export function totals(opts: { lines: Line[]; zone: Zone; code?: DiscountCode | 
 }
 
 // items: [{ code, qty }], stock: { code: units }
-export function stockProblem(items: OrderItem[], stock: Record<string, number>): StockProblem | null {
+export function stockProblem(items: Array<{ code: string; qty: number }>, stock: Record<string, number>): StockProblem | null {
   for (const it of items) {
     const have = stock[it.code];
     if (have === undefined) return { code: it.code, reason: 'missing' };

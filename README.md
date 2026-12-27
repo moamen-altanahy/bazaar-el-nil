@@ -5,6 +5,11 @@ A small imported-groceries store that actually works: real products, real prices
 - **Store:** https://moamen-altanahy.github.io/bazaar-el-nil/
 - **API:** https://bazaar-el-nil.vercel.app/api/catalog
 
+[![CI](https://github.com/moamen-altanahy/bazaar-el-nil/actions/workflows/ci.yml/badge.svg)](https://github.com/moamen-altanahy/bazaar-el-nil/actions/workflows/ci.yml)
+
+**Stack:** TypeScript (strict) · Node 22 · PostgreSQL 16 · Jest · Playwright
+**Tests:** 31 unit tests under Jest, the API end-to-end checks and 7 Playwright browser tests run on every push. The badge is the latest CI run; the app's own status page prints the counts from that run.
+
 ## What it does
 
 1. **Shop** — 31 products in five aisles (drinks, dairy, snacks and sweets, breakfast and bakery, pantry), searchable, with the units left in stock shown on each card.

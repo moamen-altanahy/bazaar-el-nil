@@ -11,7 +11,7 @@ const copies = [
   // The storefront's script and the local server keep the paths the page and the host use; the
   // page itself stays a hand-written static file in public/.
   ['dist/ui.js', 'public/ui.js'],
-  ['dist/dev-server.js', 'scripts/dev-server.js'],
+  ['dist/scripts/dev-server.js', 'scripts/dev-server.js'],
   // The status record is read by the page and served directly at /status.json, so it goes into the
   // static output directory the host publishes.
   ['status.json', 'public/status.json'],
@@ -31,4 +31,4 @@ for (const [from, to] of copies) {
   mkdirSync(to, { recursive: true });
   cpSync(from, to, { recursive: true });
 }
-console.log('copied the compiled output to lib/, api/, ui.js, server.js and public/status.json');
+console.log('copied the compiled output to lib/, api/, public/ui.js and scripts/dev-server.js');
