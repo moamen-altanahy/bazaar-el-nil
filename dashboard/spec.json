@@ -1,0 +1,121 @@
+{
+  "slug": "bazaar-el-nil",
+  "title": {
+    "en": "Bazaar El Nil: 31 products, price and stock",
+    "ar": "بازار النيل: 31 منتج، السعر والمخزون"
+  },
+  "sub": {
+    "en": "The catalogue as it stands today: price in pounds and euros, and the stock behind it, joined to the product dimension.",
+    "ar": "الكاتالوج زي ما هو النهاردة: السعر بالجنيه واليورو، والمخزون، متوصّل بجدول المنتجات."
+  },
+  "fact": "fact_price.csv",
+  "measure": "price_egp",
+  "measure_label": {
+    "en": "price, EGP",
+    "ar": "السعر، ج.م"
+  },
+  "date_key": "date_key",
+  "series_by": "date",
+  "series_label": {
+    "en": "catalogue value by day",
+    "ar": "قيمة الكاتالوج باليوم"
+  },
+  "bars": {
+    "dim": "code",
+    "value": "price_egp",
+    "top": 8,
+    "join": {
+      "file": "dim_product.csv",
+      "on": "code",
+      "label": "name"
+    }
+  },
+  "bars_label": {
+    "en": "price by product",
+    "ar": "السعر بالمنتج"
+  },
+  "slices": {
+    "col": "code",
+    "value": "stock",
+    "join": {
+      "file": "dim_product.csv",
+      "on": "code",
+      "label": "category"
+    }
+  },
+  "slices_label": {
+    "en": "stock by category",
+    "ar": "المخزون بالفئة"
+  },
+  "kpis": [
+    {
+      "kind": "count",
+      "of": "code",
+      "label": {
+        "en": "products",
+        "ar": "منتج"
+      }
+    },
+    {
+      "kind": "mean",
+      "col": "price_egp",
+      "label": {
+        "en": "average price, EGP",
+        "ar": "متوسط السعر، ج.م"
+      }
+    },
+    {
+      "kind": "sum",
+      "col": "stock",
+      "label": {
+        "en": "units in stock",
+        "ar": "وحدة في المخزون"
+      }
+    },
+    {
+      "kind": "mean",
+      "col": "price_eur",
+      "label": {
+        "en": "average price, EUR",
+        "ar": "متوسط السعر، يورو"
+      }
+    }
+  ],
+  "table": {
+    "cols": [
+      "code",
+      "date_key",
+      "price_egp",
+      "price_eur",
+      "stock"
+    ],
+    "sort": "price_egp",
+    "n": 8
+  },
+  "labels": {
+    "code": {
+      "en": "product",
+      "ar": "المنتج"
+    },
+    "date_key": {
+      "en": "day",
+      "ar": "اليوم"
+    },
+    "price_egp": {
+      "en": "EGP",
+      "ar": "ج.م"
+    },
+    "price_eur": {
+      "en": "EUR",
+      "ar": "يورو"
+    },
+    "stock": {
+      "en": "stock",
+      "ar": "المخزون"
+    }
+  },
+  "foot": {
+    "en": "",
+    "ar": ""
+  }
+}
