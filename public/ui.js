@@ -1,6 +1,7 @@
 "use strict";
 const app = document.getElementById('app');
 const API_BASE = location.hostname.endsWith('github.io') ? 'https://bazaar-el-nil.vercel.app' : '';
+const imgSrc = (u) => u ? API_BASE + '/api/img?u=' + encodeURIComponent(u) : '';
 const CART_KEY = 'bazaar_cart_v1';
 const LAST_KEY = 'bazaar_last_order_v1';
 const state = {
@@ -62,7 +63,7 @@ function productCard(p, index) {
     // rectangle where the product should be.
     const eager = index < 6 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
     return `<article class="prod">
-    <img src="${p.image_url}" alt="${p.name}" width="300" height="130" decoding="async" ${eager} onerror="this.classList.add('noimg')">
+    <img src="${imgSrc(p.image_url)}" alt="${p.name}" width="300" height="130" decoding="async" ${eager} onerror="this.classList.add('noimg')">
     <div class="ph" aria-hidden="true"><span>${(p.brand || p.category || p.name || '').slice(0, 1)}</span></div>
     <div class="pbody">
       <div class="pbrand">${p.brand || p.category}</div>
@@ -100,7 +101,7 @@ function renderCart() {
         if (!p)
             return '';
         return `<div class="card cartline">
-      <img src="${p.image_url}" alt="" decoding="async" onerror="this.classList.add('noimg')">
+      <img src="${imgSrc(p.image_url)}" alt="" decoding="async" onerror="this.classList.add('noimg')">
       <div class="cl-body"><b>${p.name}</b><small>${p.brand || ''} ${p.quantity || ''}</small><div class="cl-price">${egp(p.price)} × ${i.qty} = <b>${egp(p.price * i.qty)}</b></div></div>
       <div class="stepper"><button data-inc="${i.code}">+</button><span>${i.qty}</span><button data-dec="${i.code}">−</button></div>
     </div>`;
@@ -230,7 +231,7 @@ function showInfo(code) {
     const dlg = document.createElement('div');
     dlg.className = 'sheet';
     dlg.innerHTML = `<div class="sheet-inner">
-    <img src="${p.image_url}" alt="" decoding="async" onerror="this.classList.add('noimg')">
+    <img src="${imgSrc(p.image_url)}" alt="" decoding="async" onerror="this.classList.add('noimg')">
     <h3>${p.name}</h3>
     <p class="muted">${p.brand || ''} ${p.quantity ? '· ' + p.quantity : ''} ${p.nutriscore ? '· Nutri-Score ' + p.nutriscore.toUpperCase() : ''}</p>
     <div class="cmprow"><span>سعرنا</span><b>${egp(p.price)}</b></div>
