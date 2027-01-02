@@ -256,7 +256,10 @@ function installExpress(app, opts) {
   });
   app.get('/status.json', async (req, res) => {
     const body = await freshStatusBody(o);
-    res.set('Content-Type', 'application/json; charset=utf-8').set('Cache-Control', 'no-cache')
+    // Scanner traffic, not people, is what asks this: 267 of 452 requests in a day on the
+    // sibling app, from headless browsers and curl on hosting ASNs, each one a function
+    // invocation. The numbers change only when CI commits them, so the edge holds them an hour.
+    res.set('Content-Type', 'application/json; charset=utf-8').set('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=600')
       .set('Access-Control-Allow-Origin', ALLOW_ORIGIN).send(body);
   });
   app.get('/status-sections.json', (req, res) => {
